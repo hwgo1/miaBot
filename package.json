@@ -1,0 +1,21 @@
+{
+  "name": "mia-bot",
+  "version": "0.1.0",
+  "description": "Music bot for discord with web dashboard",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node src/index.js"
+  },
+  "keywords": [
+    "discord",
+    "music",
+    "bot"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
