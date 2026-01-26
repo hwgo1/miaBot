@@ -2,6 +2,12 @@ import { Client } from "discord.js";
 import { Riffy } from "riffy";
 import { env } from "../config/env.js";
 
+let broadcastFn: ((message: any) => void) | null = null;
+
+export function setBroadcast(fn: (message: any) => void) {
+  broadcastFn = fn;
+}
+
 export function createRiffy(client: Client): Riffy {
   const riffy = new Riffy(
     client,
@@ -18,7 +24,7 @@ export function createRiffy(client: Client): Riffy {
         const guild = client.guilds.cache.get(payload.d.guild_id);
         if (guild) guild.shard.send(payload);
       },
-      defaultSearchPlatform: "ytmsearch", // YouTube Music search
+      defaultSearchPlatform: "ytmsearch",
       restVersion: "v4",
       reconnectTries: 5,
       reconnectTimeout: 5000,
@@ -28,7 +34,6 @@ export function createRiffy(client: Client): Riffy {
     },
   );
 
-  // Event listeners for Riffy
   riffy.on("nodeConnect", (node) => {
     console.log(`[Riffy] Node ${node.name} connected`);
   });
@@ -39,11 +44,38 @@ export function createRiffy(client: Client): Riffy {
 
   riffy.on("trackStart", (player, track) => {
     console.log(`[Player] Now playing: ${track.info.title}`);
+
+    // Broadcast to WebSocket clients
+    if (broadcastFn) {
+      broadcastFn({
+        type: "track:start",
+        data: {
+          guildId: player.guildId,
+          track: {
+            title: track.info.title,
+            author: track.info.author,
+            uri: track.info.uri,
+            duration: track.info.length,
+            thumbnail: track.info.thumbnail || null,
+          },
+        },
+      });
+    }
   });
 
   riffy.on("queueEnd", (player) => {
     console.log(`[Player] Queue ended`);
-    // Auto-leave after queue ends (later we'll add config for this)
+
+    // Broadcast to WebSocket clients
+    if (broadcastFn) {
+      broadcastFn({
+        type: "queue:update",
+        data: {
+          guildId: player.guildId,
+          queue: [],
+        },
+      });
+    }
   });
 
   return riffy;

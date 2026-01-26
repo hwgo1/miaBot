@@ -43,3 +43,33 @@ export interface AppState {
   };
   player: PlayerState;
 }
+
+// API Types
+export interface ApiResponse<T = any> {
+  success: boolean;
+  data?: T;
+  error?: string;
+}
+
+export interface PlayerStateResponse {
+  isPlaying: boolean;
+  isPaused: boolean;
+  currentTrack: Track | null;
+  queue: Track[];
+  volume: number;
+  loop: LoopMode;
+  voiceChannel: string | null;
+  textChannel: string | null;
+}
+
+export interface PlayRequest {
+  query: string;
+  guildId: string;
+  voiceChannelId: string;
+  textChannelId: string;
+}
+
+export interface WebSocketMessage {
+  type: "player:update" | "track:start" | "track:end" | "queue:update";
+  data: any;
+}
