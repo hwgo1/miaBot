@@ -5,6 +5,12 @@ node_modules/
 .env
 .env.local
 
+# Lavalink
+lavalink/application.yml
+lavalink/logs/
+lavalink/plugins/
+lavalink/*.jar
+
 # Logs
 *.log
 logs/

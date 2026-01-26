@@ -1,6 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js";
-import { getAppState } from "../../shared/state";
-import type { Command } from "../../shared/types";
+import { getAppState } from "../../shared/state.js";
+import type { Command } from "../../shared/types.js";
 
 export const skip: Command = {
   data: new SlashCommandBuilder()
@@ -16,15 +16,24 @@ export const skip: Command = {
       return;
     }
 
-    if (!player.current && player.queue.size === 0) {
-      await interaction.reply("❌ Queue is empty!");
+    if (!player.current) {
+      await interaction.reply("❌ No track is currently playing!");
       return;
     }
 
-    const currentTitle = player.current?.info.title || "Unknown";
+    const currentTitle = player.current.info.title;
+    const hasNext = player.queue.size > 0;
 
     player.stop();
 
-    await interaction.reply(`⏭️ Skipped: **${currentTitle}**`);
+    if (hasNext) {
+      await interaction.reply(
+        `⏭️ Skipped: **${currentTitle}**\nNow playing next track...`,
+      );
+    } else {
+      await interaction.reply(
+        `⏭️ Skipped: **${currentTitle}**\nQueue is now empty.`,
+      );
+    }
   },
 };
