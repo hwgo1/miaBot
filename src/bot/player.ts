@@ -78,5 +78,21 @@ export function createRiffy(client: Client): Riffy {
     }
   });
 
+  riffy.on("playerUpdate", (player) => {
+    if (broadcastFn) {
+      broadcastFn({
+        type: "player:update",
+        data: {
+          guildId: player.guildId,
+          position: player.position,
+          isPlaying: player.playing,
+          isPause: player.paused,
+          volume: player.volume,
+          loop: player.loop === "none" ? "off" : player.loop,
+        },
+      });
+    }
+  });
+
   return riffy;
 }
